@@ -1,13 +1,13 @@
 /** NInfer transport mechanics; admission and retry decisions belong to the harness. */
 import type { Context } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
+import { brandString } from '@deepseek-ai/dsh-brand'
+import { credentialRef, normalizeApiKey } from '@deepseek-ai/dsh-credentials'
 import {
   attributionHeaders,
-  assertUsableApiKey,
   LlmAdapter,
   LlmError,
-  ReasoningEffortId,
-  ToolCallId,
+  type ReasoningEffortId,
+  type ToolCallId,
 } from '@deepseek-ai/dsh-llm'
 import type {
   GenerateOptions,
@@ -72,14 +72,18 @@ export class NinferAdapter extends LlmAdapter {
       inputModalities: ['text', 'image'],
       ...(entry.maxTokens === undefined ? {} : { defaultMaxTokens: entry.maxTokens }),
       reasoning: {
-        defaultEffort: ReasoningEffortId('medium'),
-        efforts: ['off', 'low', 'medium', 'xhigh'].map((id) => ({ id: ReasoningEffortId(id), name: id })),
+        defaultEffort: brandString<ReasoningEffortId>('medium'),
+        efforts: ['off', 'low', 'medium', 'xhigh'].map((id) => ({ id: brandString<ReasoningEffortId>(id), name: id })),
       },
     }
   }
   private async client(): Promise<OpenAI> {
     const resolved = await this.ctx.credentials.resolve(credentialRef(this.settings.credentialRef))
-    const key = assertUsableApiKey(resolved?.value ?? '', 'dsh-llm-ninfer', this.settings.credentialRef)
+    const normalized = normalizeApiKey(resolved?.value ?? '')
+    if (!normalized.ok) {
+      throw new LlmError(`NInfer credential ${this.settings.credentialRef} is ${normalized.reason === 'empty' ? 'blank' : 'invalid for an HTTP header'}`, 'INVALID_CREDENTIAL')
+    }
+    const key = normalized.value
     return new OpenAI({
       apiKey: key,
       baseURL: this.settings.baseURL,
@@ -273,7 +277,7 @@ export class NinferAdapter extends LlmAdapter {
       if (!call.id || !call.name)
         throw LlmError.fromFailure({ message: 'NInfer returned an incomplete tool identity', code: 'invalid_model_output' })
       const index = order + 2
-      const id = ToolCallId(call.id)
+      const id = brandString<ToolCallId>(call.id)
       yield { type: 'block-start', index, blockType: 'tool-call' }
       yield { type: 'tool-call-delta', index, id, name: call.name, argumentsDelta: call.arguments }
       yield {
