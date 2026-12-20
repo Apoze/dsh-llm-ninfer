@@ -34,7 +34,7 @@ export type Config = z.input<typeof configSchema>
 export type Settings = z.output<typeof configSchema>
 
 /** Native editable configuration; an empty connection remains configurable without registering a route. */
-export const Config = Schema.object({
+export const Config: Schema<Config, Settings, 'volatile-defined'> = Schema.object({
   provider: Schema.string().default('ninfer-local'),
   baseURL: Schema.string().default(''),
   credentialRef: Schema.string().role('credential-ref').default('NINFER_API_KEY'),
