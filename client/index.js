@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory: require => {
     const React = require('react');
     const h = React.createElement;
-    const inject = ['slots', 'configForms', 'remote', 'remote.credentials'];
+    const inject = ['slots', 'configForms', 'remote', 'remote:credentials'];
     const inputStyle = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid var(--dsw-border, #8885)', borderRadius: 6, background: 'var(--dsw-bg, transparent)', color: 'inherit', font: 'inherit' };
     const buttonStyle = { padding: '8px 12px', border: '1px solid var(--dsw-border, #8885)', borderRadius: 6, background: 'transparent', color: 'inherit', cursor: 'pointer' };
     const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 };
